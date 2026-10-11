@@ -1,3 +1,5 @@
+import {summaryLibrary} from '../../services/summaryLibrary';
+import {syncSummaryLibrary} from '../../services/summarySync';
 import { assertCloudAccount, claimCloudOwner, getCloudOwner } from '../../services/cloudAccountGuard';
 import React, { useState, useEffect } from "react";
 import { UserSettings, StorageHealth, IntegrityCheckReport } from "../../types";
@@ -152,8 +154,9 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
       await FirebaseService.syncQuestionsBatch(userId, allQs.filter((q) => !cloudIds.has(q.id)));
       await FirebaseService.syncHistoryBatch(userId, StorageService.getAnswerHistory());
       await FirebaseService.saveUserSettings(userId, settings);
+      const summaryCount = await syncSummaryLibrary(userId, summaryLibrary, FirebaseService, () => assertCloudAccount(userId, FirebaseService.currentUserId));
       await assertCloudAccount(userId, FirebaseService.currentUserId);
-      showFeedback(`Sincronização concluída: ${allQs.length} questões e ${StorageService.getAnswerHistory().length} respostas. Repita no outro dispositivo.`);
+      showFeedback(`Sincronização concluída: ${allQs.length} questões e ${StorageService.getAnswerHistory().length} respostas e ${summaryCount} resumos. Repita no outro dispositivo.`);
     } catch (err) {
       showFeedback(err instanceof Error ? `Sincronização não concluída: ${err.message}` : "Sincronização não concluída. Tente novamente com internet.", "error");
     } finally {

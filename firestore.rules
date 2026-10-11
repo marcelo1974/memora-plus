@@ -19,6 +19,11 @@ service cloud.firestore {
         allow read, write: if isOwner(userId);
       }
 
+      // Saved summaries: only the owner can access this collection.
+      match /summaries/{summaryId} {
+        allow read, write: if isOwner(userId);
+      }
+
       // History logs subcollection - private to user
       match /history/{historyId} {
         allow read, write: if isOwner(userId);

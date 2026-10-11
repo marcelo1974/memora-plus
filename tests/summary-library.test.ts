@@ -37,3 +37,31 @@ test('concurrent summary imports do not overwrite existing records', async () =>
   assert.equal(counts.reduce((a,b)=>a+b,0),1);
   assert.equal((await library.list()).length,1); await library.remove(sample.id);
 });
+
+test('summary sync unions devices, is repeatable and blocks conflicts before cloud writes', async () => {
+  const {syncSummaryLibrary} = await import('../src/services/summarySync');
+  const storage = new IndexedDbStorage(); const library = new SummaryLibrary(storage);
+  await storage.putMetadata('cloud_account_owner_v1', 'owner');
+  await library.save([sample]);
+  let remote = [{...sample, id:'remote-summary'}]; let writes = 0;
+  const cloud = {currentUserId: () => 'owner', loadUserSummaries: async () => remote,
+    syncSummaries: async (_uid: string, items: SavedSummary[]) => {writes++; remote = items;}};
+  const guard = async () => {};
+  assert.equal(await syncSummaryLibrary('owner', library, cloud, guard),2);
+  assert.equal(await syncSummaryLibrary('owner', library, cloud, guard),2);
+  assert.equal(writes,2);
+  remote = [{...sample, content:{...sample.content,title:'Conflicting title'}}];
+  await assert.rejects(syncSummaryLibrary('owner',library,cloud,guard), /Conflito/);
+  assert.equal(writes,2); assert.equal((await library.list()).length,2);
+  await library.remove(sample.id); await library.remove('remote-summary');
+});
+test('summary sync fails closed on cloud failure or changed account without importing', async () => {
+  const {syncSummaryLibrary} = await import('../src/services/summarySync');
+  const storage = new IndexedDbStorage(); const library = new SummaryLibrary(storage);
+  await storage.putMetadata('cloud_account_owner_v1','owner');
+  const cloud = {currentUserId: () => 'other', loadUserSummaries: async () => [sample], syncSummaries: async () => {}};
+  await assert.rejects(syncSummaryLibrary('owner', library, cloud, async () => {}));
+  assert.equal((await library.list()).length,0);
+  await assert.rejects(syncSummaryLibrary('owner', library, {...cloud,loadUserSummaries:async () => {throw new Error('permission-denied');}}, async () => {}), /permission-denied/);
+  assert.equal((await library.list()).length,0);
+});

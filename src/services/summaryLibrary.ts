@@ -30,7 +30,7 @@ export class SummaryLibrary {
   async exportBackup(): Promise<string> {
     return JSON.stringify({ format: 'MEMORA_SUMMARIES_V1', exportedAt: new Date().toISOString(), summaries: await this.list() }, null, 2);
   }
-  async importBackup(text: string): Promise<number> {
+  async importBackup(text: string, account?: {uid: string; currentUid: () => string | null}): Promise<number> {
     if (text.length > 10 * 1024 * 1024) throw new Error('Backup de resumos maior que 10 MB.');
     const data = JSON.parse(text);
     if (data.format !== 'MEMORA_SUMMARIES_V1' || !Array.isArray(data.summaries) || data.summaries.length > 1000) throw new Error('Selecione um backup da biblioteca de resumos.');
@@ -44,7 +44,14 @@ export class SummaryLibrary {
       tx.oncomplete = () => resolve(added);
       tx.onabort = () => reject(tx.error ?? new Error('Importação não foi concluída.'));
       tx.onerror = () => { /* Abort handles the rejection after rollback. */ };
-      valid.forEach(value => {const key = PREFIX + value.id; const request = store.get(key); request.onsuccess = () => {if (!request.result) {store.add({key, value}); added++;}};});
+      const insert = () => valid.forEach(value => {const key = PREFIX + value.id; const request = store.get(key); request.onsuccess = () => {if (!request.result) {store.add({key, value}); added++;}};});
+      if (account) {
+        const owner = store.get('cloud_account_owner_v1');
+        owner.onsuccess = () => {
+          if (owner.result?.value !== account.uid || account.currentUid() !== account.uid) { tx.abort(); return; }
+          insert();
+        };
+      } else insert();
     });
   }
 }

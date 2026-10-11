@@ -21,9 +21,12 @@ import {
   collection,
   getDocsFromServer,
   writeBatch,
+  runTransaction,
 } from "firebase/firestore";
 import firebaseConfig from "../../firebase-applet-config.json";
 import { Question, AnswerHistoryRecord, UserSettings } from "../types";
+
+import { validateSavedSummary, type SavedSummary } from './summaryLibrary';
 
 // Initialize Firebase App
 export const app = initializeApp(firebaseConfig);
@@ -118,6 +121,34 @@ export const FirebaseService = {
   // 6. Listen to Auth State Changes
   onAuthChange(callback: (user: FirebaseUser | null) => void) {
     return onAuthStateChanged(auth, callback);
+  },
+
+  async loadUserSummaries(userId: string): Promise<SavedSummary[]> {
+    await assertCloudAccount(userId, () => auth.currentUser?.uid ?? null);
+    const snap = await getDocsFromServer(collection(db, 'users', userId, 'summaries'));
+    const rows = snap.docs.map(d => {
+      const item = validateSavedSummary(d.data());
+      if (item.id !== d.id) throw new Error('Identificador de resumo na nuvem inválido.');
+      return item;
+    });
+    await assertCloudAccount(userId, () => auth.currentUser?.uid ?? null);
+    return rows;
+  },
+
+  async syncSummaries(userId: string, items: SavedSummary[]): Promise<void> {
+    const valid = items.map(validateSavedSummary);
+    for (const item of valid) {
+      await assertCloudAccount(userId, () => auth.currentUser?.uid ?? null);
+      await runTransaction(db, async transaction => {
+        const ref = doc(db, 'users', userId, 'summaries', item.id);
+        const existing = await transaction.get(ref);
+        await assertCloudAccount(userId, () => auth.currentUser?.uid ?? null);
+        if (existing.exists()) {
+          if (JSON.stringify(validateSavedSummary(existing.data())) !== JSON.stringify(item)) throw new Error('Conflito entre resumos com o mesmo identificador. Nenhum resumo foi sobrescrito.');
+        } else transaction.set(ref, item);
+      });
+    }
+    await assertCloudAccount(userId, () => auth.currentUser?.uid ?? null);
   },
 
   // 7. Load Questions for User from Firestore
