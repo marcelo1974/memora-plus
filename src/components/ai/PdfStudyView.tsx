@@ -7,8 +7,9 @@ import { StorageService } from '../../services/storageService';
 import { openStudyPdf, readStudyPages } from '../../services/pdfReader';
 import { selectPdfPages, splitStudyPages, type StudyChunk } from '../../services/pdfStudyText';
 
-interface Summary { title: string; summary: string; keyPoints: string[]; excerpts: string[] }
-interface SummaryResult { source: string; pages: number[]; content: Summary }
+import {summaryLibrary, type SummaryResult, type SavedSummary} from '../../services/summaryLibrary';
+import {openSummaryPrint} from '../../services/summaryExport';
+import SummaryLibraryView from './SummaryLibraryView';
 interface Props { onBulkAddQuestions: (questions: Partial<Question>[]) => number }
 const field = 'w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 p-3 text-sm';
 const button = 'rounded-xl bg-teal-700 text-white px-4 py-2 text-sm font-semibold disabled:opacity-50';
@@ -30,11 +31,14 @@ export default function PdfStudyView({ onBulkAddQuestions }: Props) {
   const [questions, setQuestions] = useState<Partial<Question>[]>([]);
   const [checked, setChecked] = useState<number[]>([]);
   const [summaries, setSummaries] = useState<SummaryResult[]>([]);
+  const summaryIds = useRef<string[]>([]);
+  const [libraryRevision, setLibraryRevision] = useState(0);
+  const [summariesSaved, setSummariesSaved] = useState(false);
   const [saved, setSaved] = useState(false);
   const [saveStarted, setSaveStarted] = useState(false);
   useEffect(() => () => { operation.current++; controller.current?.abort(); void doc.current?.loadingTask.destroy(); }, []);
   const cancel = () => { if (saving.current) return; operation.current++; controller.current?.abort(); setBusy(false); setProgress('Operação cancelada. Os resultados já concluídos permanecem disponíveis.'); };
-  const clearResults = () => { setQuestions([]); setChecked([]); setSummaries([]); setSaved(false); setSaveStarted(false); };
+  const clearResults = () => { setQuestions([]); setChecked([]); setSummaries([]); summaryIds.current = []; setSummariesSaved(false); setSaved(false); setSaveStarted(false); };
 
   const load = async (file?: File) => {
     if (!file) return;
@@ -72,7 +76,7 @@ export default function PdfStudyView({ onBulkAddQuestions }: Props) {
     const id = ++operation.current;
     const control = new AbortController(); controller.current = control;
     setBusy(true); setError('');
-    if (kind === 'questions') { setQuestions([]); setChecked([]); setSaved(false); setSaveStarted(false); } else setSummaries([]);
+    if (kind === 'questions') { setQuestions([]); setChecked([]); setSaved(false); setSaveStarted(false); } else { setSummaries([]); summaryIds.current = []; setSummariesSaved(false); }
     try {
       const user = auth.currentUser;
       if (!user) throw new Error('Entre com sua conta para gerar conteúdo por IA.');
@@ -117,6 +121,20 @@ export default function PdfStudyView({ onBulkAddQuestions }: Props) {
     } catch (error) { setError((error instanceof Error ? error.message : 'Falha ao salvar.') + ' Não repita a adição: confira o banco e o armazenamento antes de tentar novamente.'); }
     finally { saving.current = false; setBusy(false); }
   };
+  const saveSummaries = async () => {
+    if (saving.current || summariesSaved) return;
+    saving.current = true; setBusy(true); setError('');
+    try {
+      const user = auth.currentUser;
+      if (!user) throw new Error('Entre na conta original para salvar os resumos.');
+      await assertCloudAccount(user.uid, () => auth.currentUser?.uid ?? null);
+      const items: SavedSummary[] = summaries.map((item, index) => ({...item, id: summaryIds.current[index] ||= crypto.randomUUID(), createdAt: new Date().toISOString()}));
+      await summaryLibrary.save(items);
+      setSummariesSaved(true); setLibraryRevision(value => value + 1); setProgress(`${items.length} resumos confirmados na biblioteca deste aparelho.`);
+    } catch(error) {setError(error instanceof Error ? error.message : 'Não foi possível salvar os resumos.');}
+    finally {saving.current = false; setBusy(false);}
+  };
+  const printSummaries = () => {try {openSummaryPrint(summaries);} catch(error) {setError(error instanceof Error ? error.message : 'Falha ao abrir impressão.');}};
   const download = () => {
     const text = summaries.map(item => `# ${item.content.title}\n\nFonte: ${item.source} — páginas do arquivo ${item.pages.join(', ')}\n\n${item.content.summary}\n\n## Pontos-chave\n\n${item.content.keyPoints.map(point => '- ' + point).join('\n')}\n\n## Trechos da fonte\n\n${item.content.excerpts.map(quote => '> ' + quote).join('\n\n')}`).join('\n\n---\n\n');
     const blob = new Blob([text + '\n\nResumo gerado por IA. Confira o material original.\n'], { type: 'text/markdown;charset=utf-8' });
@@ -159,7 +177,8 @@ export default function PdfStudyView({ onBulkAddQuestions }: Props) {
     </div>}
     {summaries.length > 0 && <div className="space-y-4"><h3 className="font-bold">Resumos para revisão</h3>
       {summaries.map((item, index) => <article key={index} className="rounded-xl border border-slate-200 dark:border-slate-700 p-4 space-y-3 text-sm"><h4 className="font-bold">{item.content.title}</h4><p className="text-xs break-all">{item.source} · páginas {item.pages.join(', ')}</p><p className="whitespace-pre-wrap">{item.content.summary}</p><ul className="list-disc pl-5 space-y-1">{item.content.keyPoints.map((point, i) => <li key={i}>{point}</li>)}</ul>{item.content.excerpts.map((quote, i) => <blockquote key={i} className="border-l-2 border-teal-500 pl-3">“{quote}”</blockquote>)}</article>)}
-      <button className={button} disabled={busy} onClick={download}>Baixar resumos para guardar offline</button><p className="text-xs text-slate-500">Os resumos ficam nesta tela até você sair. Baixe o arquivo para preservá-los; ainda não há biblioteca de resumos no aplicativo.</p>
+      <div className="flex flex-wrap gap-3"><button className={button} disabled={busy || summariesSaved} onClick={() => void saveSummaries()}>{summariesSaved ? 'Resumos salvos' : 'Salvar resumos na biblioteca'}</button><button className={button} disabled={busy} onClick={printSummaries}>Imprimir / salvar PDF</button><button className={button} disabled={busy} onClick={download}>Baixar Markdown (.md)</button></div><p className="text-xs text-slate-500">Salve na biblioteca antes de sair. Para PDF, use a janela de impressão e escolha Salvar como PDF.</p>
     </div>}
+    <SummaryLibraryView revision={libraryRevision} />
   </section>;
 }

@@ -54,6 +54,6 @@ Animação personalizada de 5 segundos, silenciosa, com barra abaixo e fallback 
 
 ## PDF e resumos (2026-10-08)
 
-A aba **IA Memora+ → PDF e resumos** lê PDFs com texto selecionável no dispositivo, permite selecionar páginas e gerar questões/resumos por blocos. PDF até 20 MB/500 páginas; até 10 páginas e 18.000 caracteres por leitura. Geração requer conta vinculada e internet. Resumos são temporários: baixe o arquivo Markdown antes de sair da tela. OCR ainda não está implementado.
+A aba **IA Memora+ → PDF e resumos** lê PDFs com texto selecionável no dispositivo, permite selecionar páginas e gerar questões/resumos por blocos. PDF até 20 MB/500 páginas; até 10 páginas e 18.000 caracteres por leitura. Geração requer conta vinculada e internet. Resumos gerados podem ser salvos na biblioteca local, consultados offline e impressos/salvos como PDF pelo navegador; Markdown continua disponível. A biblioteca tem backup JSON próprio (até 10 MB/1.000 registros por importação), com importação aditiva sem duplicação por identificador. A sincronização em nuvem e o backup geral de questões ainda não incluem resumos. OCR ainda não está implementado.
 
 O build e o comando de desenvolvimento executam `scripts/copy-pdf-fonts.mjs`; envie esse arquivo junto com os dois manifestos npm. Leia `CHECKPOINT_MEMORA_PDF_RESUMOS_2026-10-08.md` para evidências, limitações e pendências. Fase 4D permanece pausada.
