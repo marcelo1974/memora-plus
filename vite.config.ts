@@ -11,7 +11,7 @@ export default defineConfig(() => {
       react(),
       tailwindcss(),
       VitePWA({
-        registerType: 'autoUpdate',
+        registerType: 'prompt',
         injectRegister: null,
         includeAssets: [
           'favicon.ico',
@@ -55,7 +55,7 @@ export default defineConfig(() => {
         workbox: {
           globPatterns: ['**/*.{js,mjs,css,html,ico,png,jpg,jpeg,mp4,svg,woff,woff2,ttf,pfb}'],
           navigateFallback: '/index.html',
-          skipWaiting: true,
+          skipWaiting: false,
           clientsClaim: true,
           cleanupOutdatedCaches: true,
           runtimeCaching: [

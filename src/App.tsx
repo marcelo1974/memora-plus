@@ -1,3 +1,4 @@
+import {PWAUpdateBanner} from './components/pwa/PWAUpdateBanner';
 import { getCloudOwner } from './services/cloudAccountGuard';
 import React, { useState, useEffect, useCallback, useMemo } from "react";
 import {
@@ -323,6 +324,7 @@ export default function App() {
 
   return (
     <div className="min-h-screen flex flex-col bg-slate-50 dark:bg-[#080C14] text-slate-900 dark:text-slate-100 transition-colors">
+      <PWAUpdateBanner view={currentView} />
       {/* Top Navbar */}
       <Navbar
         currentView={currentView}

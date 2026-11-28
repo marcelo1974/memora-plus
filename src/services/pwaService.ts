@@ -1,3 +1,4 @@
+import {pwaUpdates} from './pwaUpdates';
 export interface PwaDiagnosticInfo {
   supported: boolean;
   secureContext: boolean;
@@ -59,6 +60,7 @@ export async function registerServiceWorker(): Promise<ServiceWorkerRegistration
       // Register /sw.js with explicit scope '/'
       const reg = await navigator.serviceWorker.register("/sw.js", { scope: "/" });
       registrationInstance = reg;
+      pwaUpdates.monitor(reg);
       console.log("[MEMORA+ PWA] Service Worker registrado com sucesso:", reg.scope);
 
       // Check if already active
@@ -113,13 +115,14 @@ export async function getPwaDiagnosticInfo(): Promise<PwaDiagnosticInfo> {
       if (reg) {
         registered = true;
         scope = reg.scope;
-        if (reg.active) {
+        if (reg.waiting) {
+          registrationState = "waiting";
+          active = Boolean(reg.active);
+        } else if (reg.active) {
           registrationState = "active";
           active = true;
         } else if (reg.installing) {
           registrationState = "installing";
-        } else if (reg.waiting) {
-          registrationState = "waiting";
         }
       }
     } catch (e: any) {
