@@ -67,3 +67,23 @@ test('HTTP authentication, validation, hourly limits, concurrency and recovery',
     assert.equal((await post('limit')).status, 429);
   } finally { release?.(); server.closeAllConnections(); await new Promise<void>(resolve => server.close(() => resolve())); }
 });
+
+test('durable quota denial/outage blocks AI and releases concurrency for recovery', async () => {
+  const {AiQuotaExceeded,AiQuotaUnavailable}=await import('../server/aiQuota');
+  let state: 'ok'|'denied'|'offline'='denied';let aiCalls=0, reservations=0;
+  const app=express();app.use(express.json());
+  app.use('/api/ai',createAiSecurity(async()=> 'u',()=>3600000,{reserve:async()=>{
+    reservations++;
+    if(state==='denied')throw new AiQuotaExceeded(25);
+    if(state==='offline')throw new AiQuotaUnavailable();
+  }}));
+  app.post('/api/ai/generate-questions',(_req,res)=>{aiCalls++;res.json({ok:true});});
+  const server=app.listen(0,'127.0.0.1');await once(server,'listening');
+  const address=server.address();assert.ok(address&&typeof address==='object');
+  const post=()=>fetch(`http://127.0.0.1:${address.port}/api/ai/generate-questions`,{method:'POST',headers:{Authorization:'Bearer valid','Content-Type':'application/json'},body:'{}'});
+  try{
+    const denied=await post();assert.equal(denied.status,429);assert.equal(denied.headers.get('Retry-After'),'25');
+    state='offline';assert.equal((await post()).status,503);assert.equal(aiCalls,0);
+    state='ok';assert.equal((await post()).status,200);assert.equal(aiCalls,1);assert.equal(reservations,3);
+  }finally{server.closeAllConnections();await new Promise<void>(resolve=>server.close(()=>resolve()));}
+});
