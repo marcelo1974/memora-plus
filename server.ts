@@ -1,3 +1,4 @@
+import {createConfiguredAiQuota} from './server/aiQuota';
 import { classifyAiFailure, aiFailureDiagnostics } from "./server/aiFailure";
 import { validateStudyQuestions, validateStudySummary } from "./server/studyOutput";
 import express from "express";
@@ -18,7 +19,9 @@ app.post("/api/upload-client-logo", (_req, res) => {
   res.status(403).json({ error: "O envio de logotipo global está desativado. A marca oficial é atualizada pelo projeto." });
 });
 app.use(express.json({ limit: "64kb" }));
-app.use("/api/ai", createAiSecurity(token => verifyFirebaseToken(token, firebaseConfig.apiKey, firebaseConfig.projectId)));
+const aiQuota = createConfiguredAiQuota(process.env, firebaseConfig.projectId, firebaseConfig.firestoreDatabaseId || '(default)');
+console.info('MEMORA_AI_QUOTA_MODE', aiQuota.mode);
+app.use("/api/ai", createAiSecurity(token => verifyFirebaseToken(token, firebaseConfig.apiKey, firebaseConfig.projectId), Date.now, aiQuota.store));
 
 // Lazy Gemini client helper
 let geminiClient: GoogleGenAI | null = null;
@@ -46,6 +49,7 @@ app.get("/api/health", (_req, res) => {
   res.json({
     status: "ok",
     hasGeminiKey: Boolean(process.env.GEMINI_API_KEY),
+    aiQuotaStorage: aiQuota.mode,
     timestamp: new Date().toISOString(),
   });
 });

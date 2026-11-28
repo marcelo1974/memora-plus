@@ -3,3 +3,7 @@ dist/
 .env
 .env.*
 !.env.example
+
+# Private server credentials (never upload these to GitHub).
+*-firebase-adminsdk-*.json
+*service-account*.json
