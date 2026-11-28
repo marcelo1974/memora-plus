@@ -1,3 +1,4 @@
+import {AiQuotaExceeded, AI_HOURLY_LIMITS, type AiQuotaStore} from './aiQuota';
 import type { RequestHandler } from 'express';
 
 export class AuthFailure extends Error {
@@ -25,7 +26,7 @@ export async function verifyFirebaseToken(token: string, apiKey: string, project
   return user.localId;
 }
 
-export function createAiSecurity(verify: (token: string) => Promise<string>, now = Date.now): RequestHandler {
+export function createAiSecurity(verify: (token: string) => Promise<string>, now = Date.now, quota?: AiQuotaStore): RequestHandler {
   let authWindow = 0, authCount = 0;
   let generationWindow = 0, generationCount = 0, active = 0;
   const users = new Map<string, { window: number; count: number; active: number }>();
@@ -56,16 +57,32 @@ export function createAiSecurity(verify: (token: string) => Promise<string>, now
     let user = users.get(uid);
     if (!user) { user = { window: hour, count: 0, active: 0 }; users.set(uid, user); }
     if (user.window !== hour) { user.window = hour; user.count = 0; }
-    if (user.count >= 10 || generationCount >= 30 || active >= 2 || user.active >= 1) {
+    if (user.count >= AI_HOURLY_LIMITS.user || generationCount >= AI_HOURLY_LIMITS.global || active >= 2 || user.active >= 1) {
       res.setHeader('Retry-After', String(user.active || active >= 2 ? 30 : 3600));
       res.status(429).json({ error: 'Limite de geração atingido ou geração em andamento. Aguarde antes de tentar novamente.' }); return;
     }
-    user.count++; generationCount++; user.active++; active++;
+    // Claim the local concurrency slot before awaiting the durable reservation.
+    user.active++; active++;
     let released = false;
     const release = () => { if (!released) { released = true; user.active--; active--; } };
     res.locals.releaseAiSlot = release;
     res.once('finish', release);
     // A disconnected client does not free the slot while the upstream request is running.
-    next();
+    try {
+      if (quota) await quota.reserve(uid, now());
+      if (res.destroyed) { release(); return; }
+      user.count++; generationCount++;
+      next();
+    } catch (error) {
+      release();
+      if (res.destroyed) return;
+      if (error instanceof AiQuotaExceeded) {
+        res.setHeader('Retry-After',String(error.retryAfter));
+        res.status(429).json({code:'AI_QUOTA_LIMIT',error:'Limite de geração atingido. Aguarde o próximo período antes de tentar novamente.'});
+      } else {
+        console.warn('MEMORA_AI_QUOTA_UNAVAILABLE');
+        res.status(503).json({code:'AI_QUOTA_UNAVAILABLE',error:'Não foi possível confirmar seu limite de IA. Seus dados foram mantidos; tente novamente mais tarde.'});
+      }
+    }
   };
 }
