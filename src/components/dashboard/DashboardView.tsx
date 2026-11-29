@@ -117,16 +117,16 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
   return (
     <div className="memora-dashboard space-y-6 pb-14 max-w-7xl mx-auto">
       {/* 1. Header Banner MEMORA+ com Identidade Visual */}
-      <div className="memora-dashboard-hero relative overflow-hidden rounded-2xl p-6 sm:p-8 lg:px-12 text-white">
-        <div className="relative z-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-6 md:gap-8">
-          <div className="order-2 self-end md:self-auto w-36 h-36 lg:w-44 lg:h-44 rounded-2xl overflow-hidden bg-slate-900/90 border-2 border-amber-500/50 shadow-2xl p-0.5 shrink-0 flex items-center justify-center ring-4 ring-amber-500/15">
+      <div className="memora-dashboard-hero relative overflow-hidden rounded-2xl p-4 sm:p-8 lg:px-12 text-white">
+        <div className="memora-dashboard-hero-layout">
+          <div className="memora-dashboard-hero-logo w-16 h-16 md:w-36 md:h-36 lg:w-44 lg:h-44 rounded-2xl overflow-hidden bg-slate-900/90 border-2 border-amber-500/50 shadow-2xl p-0.5 shrink-0 flex items-center justify-center ring-4 ring-amber-500/15">
             <img
               src="/branding/memora-header-logo.png"
               alt="Logo MEMORA+"
               className="w-full h-full object-contain rounded-lg"
             />
           </div>
-          <div className="order-1 min-w-0 max-w-2xl flex-1">
+          <div className="memora-dashboard-hero-intro min-w-0 max-w-2xl">
             <div className="flex flex-wrap items-center gap-2 mb-2">
               <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-teal-500/20 text-teal-300 text-xs font-semibold border border-teal-500/30">
                 <Sparkles className="w-3.5 h-3.5 text-teal-400" />
@@ -146,37 +146,37 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
               <span>MEMORA+</span>
               <span className="font-light text-slate-300 text-lg sm:text-xl">| Bom estudo!</span>
             </h1>
-            <p className="text-sm text-teal-300/90 leading-relaxed mb-5 font-semibold tracking-wide">
+            <p className="text-sm text-teal-300/90 leading-relaxed font-semibold tracking-wide">
               Aprenda. Revise. Memorize.
             </p>
+          </div>
 
-            <div className="flex flex-wrap items-center gap-3">
+          <div className="memora-dashboard-hero-actions flex flex-wrap items-center gap-3">
+            <button
+              onClick={() => onStartStudy("TREINO")}
+              className="memora-dashboard-primary inline-flex items-center gap-2 px-5 py-3 rounded-xl font-bold"
+            >
+              <Play className="w-4 h-4 fill-current" />
+              <span>Continuar estudando</span>
+            </button>
+
+            {reviewQueueDetails.totalCount > 0 ? (
               <button
-                onClick={() => onStartStudy("TREINO")}
-                className="memora-dashboard-primary inline-flex items-center gap-2 px-5 py-3 rounded-xl font-bold"
+                onClick={() => onStartStudy("REVISAO")}
+                className="memora-dashboard-secondary inline-flex items-center gap-2 px-4 py-3 rounded-xl font-semibold border"
               >
-                <Play className="w-4 h-4 fill-current" />
-                <span>Continuar estudando</span>
+                <RotateCcw className="w-4 h-4" />
+                <span>Revisar pendentes ({reviewQueueDetails.totalCount})</span>
               </button>
-
-              {reviewQueueDetails.totalCount > 0 ? (
-                <button
-                  onClick={() => onStartStudy("REVISAO")}
-                  className="memora-dashboard-secondary inline-flex items-center gap-2 px-4 py-3 rounded-xl font-semibold border"
-                >
-                  <RotateCcw className="w-4 h-4" />
-                  <span>Revisar pendentes ({reviewQueueDetails.totalCount})</span>
-                </button>
-              ) : (
-                <button
-                  onClick={() => onNavigate("estatisticas")}
-                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-800/80 hover:bg-slate-700/80 text-slate-200 font-semibold text-sm border border-slate-700/80 transition-colors"
-                >
-                  <BarChart3 className="w-4 h-4 text-teal-400" />
-                  <span>Ver Desempenho</span>
-                </button>
-              )}
-            </div>
+            ) : (
+              <button
+                onClick={() => onNavigate("estatisticas")}
+                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-800/80 hover:bg-slate-700/80 text-slate-200 font-semibold text-sm border border-slate-700/80 transition-colors"
+              >
+                <BarChart3 className="w-4 h-4 text-teal-400" />
+                <span>Ver Desempenho</span>
+              </button>
+            )}
           </div>
         </div>
       </div>

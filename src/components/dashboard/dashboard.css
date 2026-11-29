@@ -62,18 +62,38 @@
 .memora-dashboard .memora-dashboard-hero .text-slate-300 {
   color: #e2e8f0;
 }
-.memora-dashboard .memora-dashboard-hero > div > div:first-child {
+.memora-dashboard-hero-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    "intro logo"
+    "actions actions";
+  align-items: center;
+  gap: 16px 12px;
+}
+.memora-dashboard-hero-intro { grid-area: intro; }
+.memora-dashboard-hero-logo {
+  grid-area: logo;
   box-shadow: none;
+}
+.memora-dashboard-hero-actions { grid-area: actions; }
+@media (min-width: 768px) {
+  .memora-dashboard-hero-layout {
+    grid-template-areas:
+      "intro logo"
+      "actions logo";
+    column-gap: 32px;
+  }
 }
 @media (hover: hover) {
   .memora-dashboard .memora-dashboard-primary:hover { background: #bfdbfe; }
   .memora-dashboard .memora-dashboard-secondary:hover { background: #2c4763; }
 }
-@media (max-width: 639px) {
-  .memora-dashboard .memora-dashboard-primary,
-  .memora-dashboard .memora-dashboard-secondary {
+@media (max-width: 767px) {
+  .memora-dashboard .memora-dashboard-hero-actions > button {
     width: 100%;
     justify-content: center;
+    text-align: center;
   }
   .memora-dashboard h1 { line-height: 1.3; }
   .memora-dashboard .flex { flex-wrap: wrap; }
