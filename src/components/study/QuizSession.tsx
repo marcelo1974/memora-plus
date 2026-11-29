@@ -751,10 +751,10 @@ export const QuizSession: React.FC<QuizSessionProps> = ({
   ];
 
   return (
-    <div className="max-w-3xl mx-auto space-y-5 pb-12">
+    <div className="memora-reading max-w-3xl mx-auto space-y-5 pb-12">
       {/* Top Session Progress Bar */}
       <div className="p-4 rounded-2xl bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 shadow-xs space-y-2.5">
-        <div className="flex items-center justify-between gap-4">
+        <div className="memora-reading-toolbar flex items-center justify-between gap-4">
           <div className="flex items-center gap-2">
             <span className="text-xs font-bold uppercase tracking-wider text-teal-600 dark:text-teal-400">
               {mode === "DESAFIO" ? "Modo Desafio" : "Modo Treino"}
@@ -794,7 +794,9 @@ export const QuizSession: React.FC<QuizSessionProps> = ({
                   ? "bg-amber-500/10 border-amber-400 text-amber-500"
                   : "border-slate-200 dark:border-slate-700 text-slate-400 hover:text-amber-500"
               }`}
-              title="Favoritar questão"
+              title={currentQ.isFavorite ? "Remover dos favoritos" : "Adicionar aos favoritos"}
+              aria-label={currentQ.isFavorite ? "Remover dos favoritos" : "Adicionar aos favoritos"}
+              aria-pressed={currentQ.isFavorite}
             >
               <Bookmark className={`w-4 h-4 ${currentQ.isFavorite ? "fill-current" : ""}`} />
             </button>
@@ -842,7 +844,7 @@ export const QuizSession: React.FC<QuizSessionProps> = ({
         </div>
 
         {/* Question Statement */}
-        <div className="text-base sm:text-lg font-medium text-slate-900 dark:text-slate-100 leading-relaxed">
+        <div className="memora-question text-base sm:text-lg font-medium text-slate-900 dark:text-slate-100 leading-relaxed">
           {currentQ.question}
         </div>
 
@@ -868,7 +870,7 @@ export const QuizSession: React.FC<QuizSessionProps> = ({
                 badgeStyle = "bg-rose-600 text-white border-rose-600";
               } else {
                 btnStyle =
-                  "opacity-50 bg-slate-50 dark:bg-slate-800/40 border-slate-200 dark:border-slate-800 text-slate-500";
+                  "bg-slate-50 dark:bg-slate-800/40 border-slate-200 dark:border-slate-800 text-slate-500";
               }
             }
 
@@ -877,14 +879,14 @@ export const QuizSession: React.FC<QuizSessionProps> = ({
                 key={opt.letter}
                 disabled={isAnswered}
                 onClick={() => handleSelect(opt.letter)}
-                className={`w-full flex items-start gap-3.5 p-4 rounded-xl border text-left transition-all duration-150 relative ${btnStyle}`}
+                className={`memora-answer w-full flex items-start gap-3.5 p-4 rounded-xl border text-left transition-all duration-150 relative ${btnStyle}`}
               >
                 <div
                   className={`w-7 h-7 rounded-lg shrink-0 flex items-center justify-center font-bold text-xs border ${badgeStyle}`}
                 >
                   {opt.letter}
                 </div>
-                <div className="text-xs sm:text-sm leading-relaxed pt-0.5 flex-1 text-slate-800 dark:text-slate-200">
+                <div className="memora-answer-text text-xs sm:text-sm leading-relaxed pt-0.5 flex-1 text-slate-800 dark:text-slate-200">
                   {opt.text}
                 </div>
 
@@ -914,7 +916,7 @@ export const QuizSession: React.FC<QuizSessionProps> = ({
 
         {/* Immediate Pedagogical Feedback & Commentary */}
         {isAnswered && (
-          <div className="rounded-xl p-5 bg-slate-50 dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 space-y-3">
+          <div role="status" aria-live="polite" className="memora-explanation rounded-xl p-5 bg-slate-50 dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 space-y-3">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <Lightbulb className="w-4 h-4 text-amber-500" />
