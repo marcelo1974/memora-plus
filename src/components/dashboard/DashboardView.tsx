@@ -1,3 +1,4 @@
+import "./dashboard.css";
 import React, { useState, useMemo } from "react";
 import {
   AnswerHistoryRecord,
@@ -114,9 +115,9 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
   };
 
   return (
-    <div className="space-y-6 pb-14 max-w-7xl mx-auto">
+    <div className="memora-dashboard space-y-6 pb-14 max-w-7xl mx-auto">
       {/* 1. Header Banner MEMORA+ com Identidade Visual */}
-      <div className="relative overflow-hidden rounded-2xl bg-linear-to-r from-indigo-950 via-slate-900 to-[#0F172A] border border-slate-800 p-6 sm:p-8 lg:px-12 text-white shadow-xl">
+      <div className="memora-dashboard-hero relative overflow-hidden rounded-2xl p-6 sm:p-8 lg:px-12 text-white">
         <div className="relative z-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-6 md:gap-8">
           <div className="order-2 self-end md:self-auto w-36 h-36 lg:w-44 lg:h-44 rounded-2xl overflow-hidden bg-slate-900/90 border-2 border-amber-500/50 shadow-2xl p-0.5 shrink-0 flex items-center justify-center ring-4 ring-amber-500/15">
             <img
@@ -129,7 +130,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             <div className="flex flex-wrap items-center gap-2 mb-2">
               <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-teal-500/20 text-teal-300 text-xs font-semibold border border-teal-500/30">
                 <Sparkles className="w-3.5 h-3.5 text-teal-400" />
-                <span>Sistema Mnemosyne Ativo</span>
+                <span>Seu espaço de estudo</span>
               </div>
               {currentStreak > 0 && (
                 <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/20 text-amber-300 text-xs font-bold border border-amber-500/30">
@@ -152,19 +153,19 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             <div className="flex flex-wrap items-center gap-3">
               <button
                 onClick={() => onStartStudy("TREINO")}
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-teal-500 hover:bg-teal-400 text-slate-950 font-bold text-sm shadow-md transition-all hover:translate-y-[-1px] focus:outline-hidden focus:ring-2 focus:ring-teal-400"
+                className="memora-dashboard-primary inline-flex items-center gap-2 px-5 py-3 rounded-xl font-bold"
               >
                 <Play className="w-4 h-4 fill-current" />
-                <span>CONTINUAR ESTUDANDO</span>
+                <span>Continuar estudando</span>
               </button>
 
               {reviewQueueDetails.totalCount > 0 ? (
                 <button
                   onClick={() => onStartStudy("REVISAO")}
-                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 font-semibold text-sm border border-amber-500/40 transition-colors focus:outline-hidden focus:ring-2 focus:ring-amber-400"
+                  className="memora-dashboard-secondary inline-flex items-center gap-2 px-4 py-3 rounded-xl font-semibold border"
                 >
                   <RotateCcw className="w-4 h-4" />
-                  <span>Revisar Pendentes ({reviewQueueDetails.totalCount})</span>
+                  <span>Revisar pendentes ({reviewQueueDetails.totalCount})</span>
                 </button>
               ) : (
                 <button
@@ -180,8 +181,6 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
         </div>
       </div>
 
-      {/* PWA Mobile Quick Install Banner */}
-      <PWAInstallButton variant="banner" />
 
       {/* ESTADO VAZIO: BANCO DE QUESTÕES VAZIO */}
       {isBankEmpty && (
@@ -385,7 +384,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                 <Flame className="w-5 h-5 fill-current" />
               </div>
               <h2 className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                Ofensiva
+                Dias seguidos
               </h2>
             </div>
             <span className="text-[10px] font-semibold text-slate-400 font-mono">
@@ -621,7 +620,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
           {/* Acurácia Geral */}
           <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/60">
-            <span className="text-[11px] font-semibold text-slate-400 uppercase">Acurácia Geral</span>
+            <span className="text-[11px] font-semibold text-slate-400 uppercase">Percentual de acertos</span>
             <div className="text-2xl font-black font-mono text-teal-600 dark:text-teal-400 mt-1">
               {generalStats.accuracyPercent}%
             </div>
@@ -792,6 +791,9 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           <ArrowRight className="w-4 h-4 text-slate-400" />
         </button>
       </div>
+
+      {/* Installation remains available after the study content. */}
+      <PWAInstallButton variant="banner" />
 
       {/* MODAL DE AJUSTE RÁPIDO DA META DIÁRIA (Preservado e integrado) */}
       {isGoalModalOpen && (
