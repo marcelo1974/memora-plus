@@ -1,3 +1,4 @@
+import { stopFeedbackSound } from '../../services/feedbackSound';
 import {summaryLibrary} from '../../services/summaryLibrary';
 import {syncSummaryLibrary} from '../../services/summarySync';
 import { assertCloudAccount, claimCloudOwner, getCloudOwner } from '../../services/cloudAccountGuard';
@@ -508,6 +509,18 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
         <h2 className="text-sm font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">
           Preferências de Estudo & Acessibilidade
         </h2>
+        <label className="flex items-center gap-3 min-h-11 cursor-pointer">
+          <input
+            type="checkbox"
+            checked={settings.soundEffects}
+            onChange={(event) => {
+              if (!event.target.checked) stopFeedbackSound();
+              onUpdateSettings({ soundEffects: event.target.checked });
+            }}
+          />
+          <span>Som ao responder questões</span>
+        </label>
+
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
           {/* Daily Goal */}
