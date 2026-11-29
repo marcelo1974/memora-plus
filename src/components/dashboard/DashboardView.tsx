@@ -1,4 +1,4 @@
-timport "./dashboard.css";
+import "./dashboard.css";
 import React, { useState, useMemo } from "react";
 import {
   AnswerHistoryRecord,
