@@ -1,3 +1,4 @@
+import { playFeedbackSound, stopFeedbackSound } from '../../services/feedbackSound';
 import React, { useState, useEffect, useRef, useMemo } from "react";
 import {
   AnswerHistoryRecord,
@@ -48,6 +49,8 @@ export const QuizSession: React.FC<QuizSessionProps> = ({
   onRecordAnswer,
   onToggleFavorite,
 }) => {
+  useEffect(() => () => stopFeedbackSound(), []);
+
   // Phase state
   const [phase, setPhase] = useState<QuizPhase>("SETUP");
 
@@ -258,6 +261,7 @@ export const QuizSession: React.FC<QuizSessionProps> = ({
     setIsAnswered(true);
 
     const isCorrect = option === currentQ.correctOption;
+    playFeedbackSound(isCorrect ? 'correct' : 'wrong');
     if (isCorrect) {
       setScore((prev) => ({ ...prev, correct: prev.correct + 1 }));
     } else {
@@ -278,6 +282,7 @@ export const QuizSession: React.FC<QuizSessionProps> = ({
   };
 
   const handleNext = () => {
+    stopFeedbackSound();
     if (currentIndex < totalQuestions - 1) {
       setCurrentIndex((prev) => prev + 1);
     } else {
@@ -286,6 +291,7 @@ export const QuizSession: React.FC<QuizSessionProps> = ({
   };
 
   const handleRestartSameConfig = () => {
+    stopFeedbackSound();
     setCurrentIndex(0);
     setSelectedOption(null);
     setIsAnswered(false);
