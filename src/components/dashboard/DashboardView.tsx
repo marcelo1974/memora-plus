@@ -1,4 +1,4 @@
-import "./dashboard.css";
+timport "./dashboard.css";
 import React, { useState, useMemo } from "react";
 import {
   AnswerHistoryRecord,
@@ -33,7 +33,7 @@ import {
 } from "lucide-react";
 import { PWAInstallButton } from "../pwa/PWAInstallButton";
 
-interface DashboardViewProps {
+interface DashboardViewProps {t
   questions: Question[];
   dailyGoal: DailyGoalProgress;
   sessions?: StudySession[];
@@ -119,7 +119,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
       {/* 1. Header Banner MEMORA+ com Identidade Visual */}
       <div className="memora-dashboard-hero relative overflow-hidden rounded-2xl p-4 sm:p-8 lg:px-12 text-white">
         <div className="memora-dashboard-hero-layout">
-          <div className="memora-dashboard-hero-logo w-16 h-16 md:w-36 md:h-36 lg:w-44 lg:h-44 rounded-2xl overflow-hidden bg-slate-900/90 border-2 border-amber-500/50 shadow-2xl p-0.5 shrink-0 flex items-center justify-center ring-4 ring-amber-500/15">
+          <div className="memora-dashboard-hero-logo w-20 h-20 md:w-36 md:h-36 lg:w-44 lg:h-44 rounded-2xl overflow-hidden bg-slate-900/90 border-2 border-amber-500/50 shadow-2xl p-0.5 shrink-0 flex items-center justify-center ring-4 ring-amber-500/15">
             <img
               src="/branding/memora-header-logo.png"
               alt="Logo MEMORA+"
