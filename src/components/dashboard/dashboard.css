@@ -107,12 +107,4 @@
     scroll-behavior: auto !important;
   }
 }
-@media (max-width: 767px) {
-  img[src$="/branding/memora-header-logo.png"]:not(.memora-dashboard img) {
-    width: 64px;
-    height: 64px;
-    max-width: none;
-    flex-shrink: 0;
-    object-fit: contain;
-  }
-}
+
