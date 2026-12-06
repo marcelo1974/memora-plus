@@ -116,3 +116,8 @@
   border-radius: 12px;
   background-color: #071c3d;
 }
+header div:has(> img[src="/branding/memora-header-logo.png"]) {
+  border: 2px solid #d4af37;
+  border-radius: 12px;
+  overflow: hidden;
+}
