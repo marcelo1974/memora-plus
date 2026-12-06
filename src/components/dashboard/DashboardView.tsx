@@ -33,7 +33,7 @@ import {
 } from "lucide-react";
 import { PWAInstallButton } from "../pwa/PWAInstallButton";
 
-interface DashboardViewProps {t
+interface DashboardViewProps {
   questions: Question[];
   dailyGoal: DailyGoalProgress;
   sessions?: StudySession[];
